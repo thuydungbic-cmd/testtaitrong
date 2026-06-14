@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Bài Stress Test · Hệ thống chịu tải</title>
+<meta name="description" content="Bạn đang xây nền hay đang quá tải? Bài test soi cơ hội qua 6 loại tải trọng và hệ thống quản trị thời gian – tài chính – sức khoẻ." />
+<style>
+  :root{
+    --bg:#0E0D0C; --panel:#17150F; --panel2:#1F1C15; --line:#3A342A;
+    --cream:#F1E9D8; --body:#C6BFB1; --faint:#8C8475;
+    --gold:#C49A5C; --goldDeep:#8C6A3A; --danger:#C5563B; --safe:#7FA06B; --zalo:#0A84FF;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{min-height:100vh;background:var(--bg);color:var(--body);
+    font-family:ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+    display:flex;justify-content:center}
+  #app{width:100%;max-width:560px;padding:22px 18px 96px}
+  .serif{font-family:Georgia,'Times New Roman',serif}
+  .eyebrow{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  h1{font-size:30px;line-height:1.18;color:var(--cream);margin:10px 0 0;font-weight:600}
+  h2{font-size:22px;line-height:1.25;color:var(--cream);margin:0;font-weight:600}
+  .lead{color:var(--body);font-size:15.5px;line-height:1.6;margin:14px 0 0}
+  .faint{color:var(--faint);font-size:13px;line-height:1.55}
+  .qhead{font-size:13px;color:var(--gold);letter-spacing:.04em;margin:0 0 8px}
+  .qtext{font-size:18px;line-height:1.35;color:var(--cream);margin:0 0 14px;font-weight:500}
+  .sub{font-size:12px;color:var(--faint);letter-spacing:.12em;text-transform:uppercase;margin:18px 0 8px}
+  .opt{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;
+    background:var(--panel);border:1px solid var(--line);color:var(--body);
+    border-radius:13px;padding:13px 14px;margin:0 0 9px;cursor:pointer;font-size:14.5px;line-height:1.4;transition:all .15s}
+  .opt:hover{border-color:var(--goldDeep)}
+  .opt.sel{border-color:var(--gold);background:var(--panel2);color:var(--cream)}
+  .dot{flex:0 0 18px;width:18px;height:18px;border-radius:50%;border:1.5px solid var(--faint);margin-top:1px}
+  .opt.sel .dot{border-color:var(--gold);background:var(--gold);box-shadow:inset 0 0 0 3px var(--panel2)}
+  .sq{border-radius:5px}
+  .ti{width:100%;background:var(--panel);border:1px solid var(--line);color:var(--cream);
+    border-radius:14px;padding:14px;font-size:16px;font-family:inherit;resize:vertical;min-height:78px}
+  .ti:focus{outline:none;border-color:var(--gold)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    background:var(--gold);color:#221a0c;border:none;border-radius:14px;padding:16px;
+    font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.ghost{background:transparent;color:var(--body);border:1px solid var(--line);font-weight:600}
+  .nav{display:flex;gap:10px;margin-top:22px}
+  .prog{display:flex;gap:4px;margin:0 0 22px}
+  .pseg{height:4px;flex:1;border-radius:99px;background:var(--line)}
+  .pseg.on{background:var(--gold)}
+  .icon{flex:0 0 38px;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;
+    justify-content:center;font-size:18px;background:var(--panel2);color:var(--gold);border:1px solid var(--line)}
+  .qrow{display:flex;gap:13px;align-items:center;margin:0 0 16px}
+  .pill{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);
+    border:1px solid var(--line);border-radius:99px;padding:3px 10px;margin-top:6px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin:0 0 14px}
+  .rq{display:flex;gap:13px;margin:0 0 16px}
+  .rnum{flex:0 0 30px;font-size:22px;color:var(--gold);line-height:1.1}
+  .rqt{font-size:13px;color:var(--faint);margin:0 0 4px}
+  .rqa{font-size:16px;color:var(--cream);line-height:1.45;margin:0}
+  .tag{display:inline-block;background:var(--panel2);border:1px solid var(--line);color:var(--body);
+    border-radius:8px;padding:5px 10px;font-size:13px;margin:4px 6px 0 0}
+  .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+  .barfill{height:100%;border-radius:99px}
+  .dimrow{margin:0 0 13px}
+  .dimtop{display:flex;justify-content:space-between;font-size:14px;color:var(--body)}
+  .build li{margin:0 0 8px;line-height:1.45;font-size:14.5px;color:var(--body)}
+  .cta{background:linear-gradient(135deg,var(--panel2),#241f15);border:1px solid var(--goldDeep);
+    border-radius:18px;padding:22px;margin:8px 0 0;text-align:center}
+  .ctabtn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;background:var(--zalo);
+    color:#fff;border-radius:13px;padding:15px;font-size:16px;font-weight:700;text-decoration:none;margin-top:16px}
+  .linktxt{display:block;margin-top:12px;color:var(--gold);font-size:13px;word-break:break-all;text-decoration:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+/* ===== DATA ===== */
+var ZALO_LINK = "https://zalo.me/g/gz5nxhigkmvsunlnh5ic";
+
+var GROUPS = [
+  {id:"E",label:"Làm Công",sub:"Đi làm lương + có thể nhận thêm việc ngoài",brk:"Thời gian & Năng lượng",note:"Kiệt sức trước khi ra tiền."},
+  {id:"S",label:"Tự Doanh",sub:"Tự bán hàng / dịch vụ, tự mình là cỗ máy chính",brk:"Vận hành & Lợi nhuận",note:"Rối loạn hệ thống, tiền lẫn lộn."},
+  {id:"B",label:"Chủ Doanh Nghiệp",sub:"Có đội ngũ, có bộ máy vận hành",brk:"Dòng tiền & Nhân sự",note:"Chi phí cố định và công nợ bóp nghẹt."},
+  {id:"I",label:"Nhà Đầu Tư",sub:"Dùng vốn / đòn bẩy để tài sản sinh tiền",brk:"Thanh khoản & Lãi vay",note:"Áp lực đòn bẩy khi dòng tiền âm."}
+];
+var OPP_TYPES = [
+  "Thêm một công việc / nguồn thu phụ","Thêm khách / mở rộng bán hàng",
+  "Thêm một dự án / sản phẩm mới","Vay vốn / dùng đòn bẩy","Đầu tư mới (BĐS, tài chính, góp vốn...)"
+];
+var LOADS = [
+ {key:"tien",name:"Tiền mặt",icon:"₫",pillar:"Tài chính",
+  qa:{q:"Cơ hội này cần tiền để bắt đầu, duy trì và thử sai. Bạn lấy từ đâu?",o:[
+    "Có quỹ riêng cho việc này, không đụng tiền sinh hoạt","Lấy từ tiết kiệm, vẫn an toàn được vài tháng",
+    "Phải bóp chi tiêu hoặc xoay từ nguồn khác","Phải vay/mượn hoặc chưa biết lấy ở đâu"]},
+  qb:{q:"Nếu cơ hội chưa ra tiền trong 3 tháng, ngân sách dành cho nó thế nào?",o:[
+    "Còn dư thoải mái","Vừa đủ cầm cự","Sắp cạn","Đã cạn / phải bù từ chỗ khác"]}},
+ {key:"time",name:"Thời gian",icon:"◷",pillar:"Thời gian",
+  qa:{q:"Quỹ thời gian để vận hành cơ hội này lấy ở đâu ra?",o:[
+    "Đã có khoảng trống rõ ràng trong lịch","Cắt bớt giải trí, vẫn đủ ngủ nghỉ",
+    "Lấy vào giờ ngủ, giờ nghỉ, giờ cho gia đình","Không biết lấy đâu — ngày đã kín đặc"]},
+  qb:{q:"Số giờ bạn bỏ ra mỗi tuần cho việc này có ổn định không?",o:[
+    "Có khung giờ cố định, bền","Dao động nhưng vẫn kiểm soát được",
+    "Tuần nhiều tuần ít, hay vỡ kế hoạch","Làm bù lúc rảnh, không kiểm soát"]}},
+ {key:"suckhoe",name:"Năng lượng & Sức khoẻ",icon:"♥",pillar:"Sức khoẻ",
+  qa:{q:"Sau 2–4 tuần gánh thêm việc này, cơ thể bạn thế nào?",o:[
+    "Vẫn khoẻ, ngủ đủ, vận động đều","Hơi mệt nhưng cuối tuần hồi lại được",
+    "Mệt kéo dài, ngủ ít, ăn uống thất thường","Kiệt sức, dễ cáu, sức khoẻ đi xuống thấy rõ"]},
+  qb:{q:"Giấc ngủ và vận động của bạn từ khi làm thêm việc này?",o:[
+    "Giữ nguyên — ngủ đủ, tập đều","Giảm một chút",
+    "Thường xuyên thiếu ngủ / bỏ tập","Gần như mất hẳn giờ nghỉ & vận động"]}},
+ {key:"codinh",name:"Nghĩa vụ cố định",icon:"▣",pillar:"Tài chính",
+  qa:{q:"Các khoản cố định (nợ, gia đình, chi phí) hiện đè tới đâu?",o:[
+    "Nhẹ — thu nhập dư nhiều so với nghĩa vụ","Cân bằng — vẫn dư được chút ít",
+    "Sát nút — hụt một tí là căng","Đang âm / đang gồng mỗi tháng"]},
+  qb:{q:"Nếu thu nhập chính giảm 30% trong 2 tháng, bạn còn trả đủ các khoản cố định?",o:[
+    "Thừa sức","Vẫn ổn nhưng phải siết lại","Rất chật vật","Không trả nổi"]}},
+ {key:"vanhanh",name:"Vận hành",icon:"⚙",pillar:"Thời gian",
+  qa:{q:"Nếu việc này tăng quy mô gấp 2–3 lần, hệ thống hiện tại của bạn ra sao?",o:[
+    "Có quy trình/công cụ — chịu được","Cần điều chỉnh nhẹ là ổn",
+    "Sẽ rối, phải tự tay gánh phần lớn","Vỡ trận — chưa có gì để dựa vào"]},
+  qb:{q:"Việc này đang phụ thuộc vào một mình bạn tới mức nào?",o:[
+    "Có người / quy trình thay được","Phần lớn tự làm nhưng có ghi chép",
+    "Gần như mình bạn, ít ghi chép","100% trong đầu bạn — vắng bạn là đứng"]}},
+ {key:"tamly",name:"Tâm lý",icon:"◉",pillar:"Sức khoẻ",
+  qa:{q:"Bạn chịu được bao lâu khi đã làm nhưng chưa có kết quả?",o:[
+    "Trên 6 tháng — tâm lý vững","Khoảng 3–6 tháng","Chỉ 1–3 tháng là lung lay","Cần kết quả gần như ngay, dễ bỏ cuộc"]},
+  qb:{q:"Khi gặp giai đoạn khó, bạn thường phản ứng thế nào?",o:[
+    "Bình tĩnh bám kế hoạch","Lo nhưng vẫn đi tiếp","Dễ nghi ngờ, muốn đổi hướng","Căng thẳng / mất ngủ, hay muốn bỏ"]}}
+];
+var SYMPTOMS = [
+  "Thu nhập tăng nhưng cuối tháng không dư hơn","Làm nhiều hơn, mệt hơn nhưng không có thêm tài sản",
+  "Có tích luỹ nhưng không dám quyết định vì thiếu luật phân bổ","Có cơ hội / ý tưởng nhưng không có sức triển khai",
+  "Có tài sản trên giấy nhưng tháng nào cũng căng dòng tiền","Sợ nhìn thẳng vào con số thật của mình",
+  "Không có thời gian để quản trị tiền",
+  "Trong ly của tôi, đá (nợ, nghĩa vụ, chi tiêu không sinh lời) đang chiếm nhiều hơn nước (tài sản, kỹ năng, dòng tiền thật)",
+  "Tôi hay nhận thêm việc / nghĩa vụ vì không biết từ chối — dù biết mình đã đầy",
+  "Cơ hội tôi đang theo đuổi phụ thuộc hoàn toàn vào một đầu ra / một đối tác duy nhất"
+];
+var SYSQ = [
+  {key:"tachdong",q:"Bạn có tách bạch dòng tiền (tài khoản riêng cho từng mục đích) không?",
+   o:["Có, rõ ràng","Một phần","Gần như trộn chung","Hoàn toàn trộn chung"]},
+  {key:"phanbo",q:"Bạn có luật phân bổ tiền cố định mỗi khi tiền vào không?",
+   o:["Có và tuân thủ","Có nhưng hay phá luật","Mơ hồ trong đầu","Không có"]},
+  {key:"nhinso",q:"Mỗi tuần bạn có dành thời gian nhìn lại số liệu tiền của mình không?",
+   o:["Có lịch cố định hàng tuần","Thỉnh thoảng","Hiếm khi","Không bao giờ / ngại nhìn"]},
+  {key:"nguong",q:"Bạn có một 'ngưỡng dừng' về sức khoẻ — dấu hiệu báo phải giảm tải không?",
+   o:["Có và tôn trọng nó","Có nhưng hay phớt lờ","Mơ hồ","Không — cố tới khi gục"]},
+  {key:"nuocda",q:"Trước khi nhận thêm việc / cơ hội, bạn có phân biệt được đây là 'nước' (sinh lời, nhẹ dài) hay 'đá' (nặng, chiếm chỗ, không sinh lời) không?",
+   o:["Luôn phân tích trước khi nhận","Đôi khi có, đôi khi không","Thường nhận rồi mới nhận ra là đá","Chưa bao giờ nghĩ đến cách phân biệt này"]}
+];
+var PILLAR_BUILD = {
+ "Thời gian":{title:"Bộ giảm tải THỜI GIAN",actions:[
+   "Liệt kê mọi việc lặp lại hằng tuần, chọn 3 việc để quy trình hoá / giao bớt.",
+   "Đặt 1 khung giờ cố định mỗi tuần chỉ để vận hành cơ hội — không lấn giờ ngủ.",
+   "Tạo checklist/template cho việc hay làm để người khác cũng làm được."]},
+ "Tài chính":{title:"Bộ giảm tải TÀI CHÍNH",actions:[
+   "Tách 'tiền cơ hội' ra một tài khoản riêng — không trộn với tiền sinh hoạt.",
+   "Đặt luật phân bổ cố định (vào – để lại vận hành – để dành – thưởng).",
+   "Tính trước kịch bản 3 tháng chưa ra kết quả: cần bao nhiêu tiền để không gãy."]},
+ "Sức khoẻ":{title:"Bộ giảm tải SỨC KHOẺ",actions:[
+   "Cố định giờ ngủ và 1 buổi vận động/tuần như một cuộc hẹn không huỷ.",
+   "Đặt ngưỡng dừng: dấu hiệu nào báo 'đang bào mòn' thì giảm tải ngay.",
+   "Theo dõi năng lượng theo tuần — coi sức khoẻ là một chỉ số của hệ thống."]}
+};
+
+/* ===== STATE ===== */
+var S = {step:0,group:null,oppText:"",oppType:null,loadAns:{},symps:[],sysAns:{}};
+var QSCREENS = 12;
+var app = document.getElementById("app");
+function esc(s){return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+/* ===== SCORING ===== */
+function compute(){
+  var dim={}, loadTotal=0;
+  LOADS.forEach(function(l){
+    var v=(S.loadAns[l.key+"_a"]||0)+(S.loadAns[l.key+"_b"]||0); dim[l.key]=v; loadTotal+=v;
+  });
+  var sysTotal=0; SYSQ.forEach(function(q){sysTotal+=(S.sysAns[q.key]||0);});
+  var capGap=S.symps.length+sysTotal;
+  var readiness=Math.max(0,Math.round(100-((loadTotal/36)*55+(capGap/19)*45)));
+  var heavy=LOADS.filter(function(l){return dim[l.key]>=4;});
+  var heaviest=LOADS.slice().sort(function(a,b){return dim[b.key]-dim[a.key];})[0];
+  var finStress=dim.tien+dim.codinh+dim.tamly, finVerdict, finNote;
+  if(finStress<=5){finVerdict="Chịu được";finNote="Bạn có đệm để đi đường dài. Giữ kỷ luật phân bổ để không tiêu mất phần đệm này.";}
+  else if(finStress<=10){finVerdict="Mỏng — cần gia cố";finNote="Chịu được nhưng ít dư địa sai. Một biến động nhỏ là căng.";}
+  else{finVerdict="Chưa chịu nổi";finNote="Nếu 3 tháng chưa ra kết quả, dòng tiền hoặc tâm lý sẽ gãy trước. Xây đệm trước khi tăng tốc.";}
+  var dbl=readiness>=70?"Có nền để BỨT PHÁ":readiness>=45?"50/50 — bứt phá nếu kịp gia cố":"Rủi ro ĐỔ VỠ cao";
+  var g=GROUPS.filter(function(x){return x.id===S.group;})[0];
+  var band,bandColor;
+  if(readiness>=75){band="Nền vững";bandColor="var(--safe)";}
+  else if(readiness>=50){band="Chịu được nhưng còn mỏng";bandColor="var(--gold)";}
+  else if(readiness>=30){band="Dễ quá tải";bandColor="#D08A3E";}
+  else{band="Đang quá tải";bandColor="var(--danger)";}
+  return {dim:dim,loadTotal:loadTotal,capGap:capGap,readiness:readiness,heavy:heavy,heaviest:heaviest,
+    finVerdict:finVerdict,finNote:finNote,dbl:dbl,group:g,firstPillar:heaviest.pillar,band:band,bandColor:bandColor};
+}
+
+/* ===== VIEWS ===== */
+function prog(){
+  if(S.step<1||S.step>QSCREENS) return "";
+  var h="<div class='prog'>";
+  for(var i=0;i<QSCREENS;i++){h+="<div class='pseg "+(i<S.step?"on":"")+"'></div>";}
+  return h+"</div>";
+}
+function optList(o,selIdx,act,square){
+  return o.map(function(t,i){
+    return "<button class='opt "+(selIdx===i?"sel":"")+"' data-act='"+act+"' data-i='"+i+"'>"+
+      "<span class='dot "+(square?"sq":"")+"'></span><span>"+esc(t)+"</span></button>";
+  }).join("");
+}
+function view(){
+  var st=S.step, h="";
+  if(st===0){
+    h="<div class='eyebrow'>Bài Stress Test · Hệ thống chịu tải</div>"+
+      "<h1 class='serif'>Bạn đang xây nền,<br>hay đang quá tải?</h1>"+
+      "<p class='lead'>Không thiếu nước — thiếu sức chứa. Tiền, khách, cơ hội đổ vào nhiều hơn không có nghĩa đời nhẹ hơn, nếu cái <b style='color:var(--cream)'>ly</b> đựng nó (thời gian, tài chính, sức khoẻ) không lớn lên.</p>"+
+      "<p class='lead'>Bài test soi cơ hội bạn đang theo đuổi qua 6 loại tải trọng và hệ thống quản trị, rồi trả lời thẳng: hệ thống hiện tại có chịu nổi không, và tháng này nên <b style='color:var(--cream)'>xây bộ giảm tải nào trước</b>.</p>"+
+      "<p class='faint' style='margin-top:16px'>Khoảng 20 câu · 4–5 phút · có kết quả chi tiết ngay.</p>"+
+      "<div class='nav'><button class='btn' data-act='start'>Bắt đầu bài test →</button></div>";
+  } else if(st===1){
+    h="<p class='qhead'>Phần 1 · Bối cảnh</p><p class='qtext'>Hiện tại bạn đang ở nhóm nào nhiều nhất?</p>"+
+      GROUPS.map(function(g){return "<button class='opt "+(S.group===g.id?"sel":"")+"' data-act='group' data-id='"+g.id+"'>"+
+        "<span class='dot'></span><span><b style='color:var(--cream)'>"+g.label+" ("+g.id+")</b><br><span class='faint'>"+g.sub+"</span></span></button>";}).join("");
+  } else if(st===2){
+    h="<p class='qhead'>Phần 1 · Bối cảnh</p><p class='qtext'>Cơ hội bạn đang theo đuổi (hoặc đang cân nhắc) là gì?</p>"+
+      "<textarea class='ti' id='opp' placeholder='VD: Mở thêm kênh bán online, nhận thêm khách, vay mua một tài sản...'>"+esc(S.oppText)+"</textarea>"+
+      "<p class='sub'>Nó thuộc dạng nào?</p>"+
+      OPP_TYPES.map(function(t){return "<button class='opt "+(S.oppType===t?"sel":"")+"' data-act='otype' data-t=\""+esc(t)+"\"><span class='dot'></span><span>"+t+"</span></button>";}).join("");
+  } else if(st>=3&&st<=8){
+    var l=LOADS[st-3];
+    h="<p class='qhead'>Phần 2 · Tải trọng "+(st-2)+"/6</p>"+
+      "<div class='qrow'><span class='icon'>"+l.icon+"</span><div><h2 class='serif'>"+l.name+"</h2><span class='pill'>"+l.pillar+"</span></div></div>"+
+      "<p class='qtext' style='font-size:16px'>"+l.qa.q+"</p>"+optList(l.qa.o,S.loadAns[l.key+"_a"],"loada")+
+      "<p class='qtext' style='font-size:16px;margin-top:20px'>"+l.qb.q+"</p>"+optList(l.qb.o,S.loadAns[l.key+"_b"],"loadb");
+  } else if(st===9){
+    h="<p class='qhead'>Phần 3 · Sức chứa</p><p class='qtext'>Điều nào đang đúng với bạn? (chọn tất cả những gì đúng)</p>"+
+      SYMPTOMS.map(function(s,i){return "<button class='opt "+(S.symps.indexOf(i)>=0?"sel":"")+"' data-act='symp' data-i='"+i+"'><span class='dot sq'></span><span>"+s+"</span></button>";}).join("")+
+      "<p class='faint' style='margin-top:10px'>Không có ô nào đúng cũng là câu trả lời tốt — cứ để trống.</p>";
+  } else if(st===10||st===11){
+    var pair=st===10?[SYSQ[0],SYSQ[1]]:[SYSQ[2],SYSQ[3]];
+    h="<p class='qhead'>Phần 4 · Kỷ luật hệ thống</p>";
+    pair.forEach(function(q,qi){
+      h+="<div style='margin-bottom:"+(qi===0?"20px":"0")+"'><p class='qtext' style='font-size:16px'>"+q.q+"</p>"+
+        q.o.map(function(t,i){return "<button class='opt "+(S.sysAns[q.key]===i?"sel":"")+"' data-act='sys' data-k='"+q.key+"' data-i='"+i+"'><span class='dot'></span><span>"+t+"</span></button>";}).join("")+"</div>";
+    });
+  } else if(st===12){
+    var q5=SYSQ[4];
+    h="<p class='qhead'>Phần 4 · Kỷ luật hệ thống</p>";
+    h+="<p class='qtext' style='font-size:16px'>"+q5.q+"</p>"+
+      q5.o.map(function(t,i){return "<button class='opt "+(S.sysAns[q5.key]===i?"sel":"")+"' data-act='sys' data-k='"+q5.key+"' data-i='"+i+"'><span class='dot'></span><span>"+t+"</span></button>";}).join("");
+  } else {
+    h=resultView();
+  }
+  // nav buttons
+  if(st>=1&&st<=QSCREENS){
+    h+="<div class='nav'><button class='btn ghost' style='flex:0 0 96px' data-act='back'>← Lùi</button>"+
+       "<button class='btn' data-act='next' "+(canNext()?"":"disabled")+">"+(st===QSCREENS?"Xem kết quả →":"Tiếp →")+"</button></div>";
+  }
+  app.innerHTML = prog()+h;
+  var ta=document.getElementById("opp");
+  if(ta){ta.addEventListener("input",function(e){S.oppText=e.target.value;
+    var nb=document.querySelector("[data-act='next']"); if(nb){nb.disabled=!canNext();}});}
+  window.scrollTo(0,0);
+}
+function vessel(readiness,color){
+  var fill=Math.min(100,100-readiness), over=fill>78;
+  var y=120-(fill/100)*102, hgt=(fill/100)*102+10;
+  return "<svg viewBox='0 0 120 130' width='118' height='128'>"+
+    "<defs><clipPath id='glass'><path d='M30 18 L90 18 L84 112 Q83 120 75 120 L45 120 Q37 120 36 112 Z'/></clipPath></defs>"+
+    "<g clip-path='url(#glass)'><rect x='20' y='"+y+"' width='80' height='"+hgt+"' fill='"+(over?"var(--danger)":color)+"' opacity='0.85'/></g>"+
+    "<path d='M30 18 L90 18 L84 112 Q83 120 75 120 L45 120 Q37 120 36 112 Z' fill='none' stroke='var(--faint)' stroke-width='2'/>"+
+    "<line x1='28' y1='40' x2='92' y2='40' stroke='var(--gold)' stroke-width='1.5' stroke-dasharray='4 3'/>"+
+    "<text x='95' y='43' fill='var(--gold)' font-size='8'>sức chứa</text>"+
+    (over?"<text x='60' y='12' fill='var(--danger)' font-size='9' text-anchor='middle'>TRÀN</text>":"")+"</svg>";
+}
+function resultView(){
+  var r=compute();
+  var finColor=r.finVerdict==="Chịu được"?"var(--safe)":r.finVerdict==="Chưa chịu nổi"?"var(--danger)":"var(--gold)";
+  var dblColor=r.readiness>=70?"var(--safe)":r.readiness>=45?"var(--gold)":"var(--danger)";
+  var h="<div class='eyebrow'>Kết quả bài test</div>"+
+    "<h1 class='serif' style='font-size:26px;margin-bottom:4px'>Chỉ số chịu tải: <span style='color:"+r.bandColor+"'>"+r.readiness+"/100</span></h1>"+
+    "<div style='display:flex;gap:16px;align-items:center;margin:6px 0 18px'>"+vessel(r.readiness,r.bandColor)+
+      "<div><div style='font-size:20px;color:"+r.bandColor+";font-weight:700' class='serif'>"+r.band+"</div>"+
+      "<p class='faint' style='margin-top:6px'>Nước (tải): "+r.loadTotal+"/36 · Thiếu sức chứa: "+r.capGap+"/22. Càng đầy ly, càng dễ tràn khi đổ thêm nước vào.</p></div></div>";
+  // 5 cau
+  h+="<div class='card'><p class='eyebrow' style='margin-bottom:14px'>Bài Stress Test — 5 câu trả lời cho bạn</p>";
+  h+="<div class='rq'><div class='rnum serif'>1</div><div><p class='rqt'>Cơ hội đang theo đuổi</p><p class='rqa'>"+(S.oppText?esc(S.oppText):"(bạn chưa ghi rõ)")+(S.oppType?"<br><span class='faint'>Dạng: "+S.oppType+"</span>":"")+"</p></div></div>";
+  var tag2 = r.heavy.length ? "Nặng nhất ở: "+r.heavy.map(function(h2){return "<span class='tag'>"+h2.name+"</span>";}).join("") : "Các tải trọng đang ở mức nhẹ — đây là lợi thế của bạn.";
+  h+="<div class='rq'><div class='rnum serif'>2</div><div><p class='rqt'>Nó đang tạo thêm tải trọng gì?</p><p class='rqa'>"+tag2+"</p></div></div>";
+  h+="<div class='rq'><div class='rnum serif'>3</div><div><p class='rqt'>Hệ tài chính chịu nổi 3 tháng chưa có kết quả?</p><p class='rqa' style='color:"+finColor+"'>"+r.finVerdict+"</p><p class='faint' style='margin-top:4px'>"+r.finNote+"</p></div></div>";
+  h+="<div class='rq'><div class='rnum serif'>4</div><div><p class='rqt'>Nếu cơ hội tăng gấp đôi — bứt phá hay đổ vỡ?</p><p class='rqa' style='color:"+dblColor+"'>"+r.dbl+"</p><p class='faint' style='margin-top:4px'>Là nhóm <b style='color:var(--body)'>"+r.group.label+" ("+r.group.id+")</b>, điểm vỡ của bạn thường nằm ở <b style='color:var(--body)'>"+r.group.brk+"</b> — "+r.group.note+"</p></div></div>";
+  h+="<div class='rq' style='margin-bottom:0'><div class='rnum serif'>5</div><div><p class='rqt'>Tháng này nên xây bộ giảm tải nào trước?</p><p class='rqa'>Ưu tiên trục <b style='color:var(--gold)'>"+r.firstPillar+"</b> — nơi cơ hội đang dồn tải nặng nhất (<b style='color:var(--body)'>"+r.heaviest.name+"</b>).</p></div></div></div>";
+  // ban do tai trong
+  h+="<div class='card'><p class='eyebrow' style='margin-bottom:14px'>Bản đồ 6 tải trọng</p>";
+  LOADS.forEach(function(l){
+    var v=r.dim[l.key], pct=(v/6)*100, c=v>=4?"var(--danger)":v>=2?"var(--gold)":"var(--safe)";
+    var lbl=v>=6?"Quá tải":v>=4?"Nặng":v>=2?"Vừa":"Nhẹ";
+    h+="<div class='dimrow'><div class='dimtop'><span>"+l.icon+"&nbsp; "+l.name+"</span><span style='color:"+c+"'>"+lbl+"</span></div><div class='bar'><div class='barfill' style='width:"+pct+"%;background:"+c+"'></div></div></div>";
+  });
+  h+="</div>";
+  // he thong 3 tru
+  h+="<div class='card'><p class='eyebrow' style='margin-bottom:6px'>Việc của bạn không phải làm nhiều hơn — mà là xây hệ thống</p>"+
+     "<p class='faint' style='margin-bottom:16px'>Cảm hứng giúp bắt đầu, số liệu giúp thay đổi. Bắt đầu từ trục <b style='color:var(--gold)'>"+r.firstPillar+"</b> trước.</p>";
+  var order=["Thời gian","Tài chính","Sức khoẻ"].sort(function(a){return a===r.firstPillar?-1:0;});
+  order.forEach(function(p){
+    var b=PILLAR_BUILD[p], first=p===r.firstPillar;
+    h+="<div style='margin:0 0 16px;padding-left:12px;border-left:2px solid "+(first?"var(--gold)":"var(--line)")+"'>"+
+       "<div style='color:"+(first?"var(--gold)":"var(--cream)")+";font-weight:700;font-size:15px'>"+b.title+(first?" — làm trước":"")+"</div>"+
+       "<ul class='build' style='margin:8px 0 0;padding-left:18px'>"+b.actions.map(function(a){return "<li>"+a+"</li>";}).join("")+"</ul></div>";
+  });
+  h+="</div>";
+  // CTA
+  h+="<div class='cta'><div class='eyebrow' style='color:var(--gold)'>Đừng tự soi một mình</div>"+
+     "<h2 class='serif' style='margin-top:8px;font-size:21px'>Thiết kế thịnh vượng thời kì AI</h2>"+
+     "<p class='lead' style='font-size:14.5px;margin-top:8px'>Tham gia nhóm để cùng nhau phân tích kết quả, học hỏi và làm bài tập của Tinh Hoa Thịnh Vượng — biến bài test này thành hành động thật.</p>"+
+     "<a class='ctabtn' href='"+ZALO_LINK+"' target='_blank' rel='noopener'>Tham gia nhóm Zalo →</a>"+
+     "<a class='linktxt' href='"+ZALO_LINK+"' target='_blank' rel='noopener'>"+ZALO_LINK+"</a>"+
+     "<div style='margin-top:16px;padding-top:16px;border-top:1px solid var(--line)'>"+
+     "<p class='faint' style='margin:0 0 10px'>Muốn đi sâu hơn? Workshop online chuyển hoá tâm thức tiền bạc:</p>"+
+     "<a href='https://ws.phanthuydung.vn/' target='_blank' rel='noopener' style='display:block;background:var(--panel2);border:1px solid var(--goldDeep);border-radius:13px;padding:13px 16px;text-decoration:none;color:var(--cream);font-size:14.5px;font-weight:600'>Workshop · Chuyển Hoá Tâm Thức Tiền Bạc →<br><span style='color:var(--faint);font-size:12px;font-weight:400'>Thứ 7, 11/7/2026 · 19h30 · Online · 99.000đ</span></a></div></div>";
+  h+="<div class='nav'><button class='btn ghost' data-act='reset'>Làm lại bài test</button></div>";
+  return h;
+}
+
+/* ===== LOGIC ===== */
+function canNext(){
+  var st=S.step;
+  if(st===1) return !!S.group;
+  if(st===2) return S.oppText.trim().length>0 && !!S.oppType;
+  if(st>=3&&st<=8){var l=LOADS[st-3];return S.loadAns[l.key+"_a"]!==undefined && S.loadAns[l.key+"_b"]!==undefined;}
+  if(st===9) return true;
+  if(st===10) return S.sysAns[SYSQ[0].key]!==undefined && S.sysAns[SYSQ[1].key]!==undefined;
+  if(st===11) return S.sysAns[SYSQ[2].key]!==undefined && S.sysAns[SYSQ[3].key]!==undefined;
+  if(st===12) return S.sysAns[SYSQ[4].key]!==undefined;
+  return true;
+}
+app.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]"); if(!el) return;
+  var act=el.getAttribute("data-act");
+  if(act==="start"){S.step=1;}
+  else if(act==="group"){S.group=el.getAttribute("data-id");}
+  else if(act==="otype"){S.oppType=el.getAttribute("data-t");}
+  else if(act==="loada"){S.loadAns[LOADS[S.step-3].key+"_a"]=+el.getAttribute("data-i");}
+  else if(act==="loadb"){S.loadAns[LOADS[S.step-3].key+"_b"]=+el.getAttribute("data-i");}
+  else if(act==="symp"){var i=+el.getAttribute("data-i");var p=S.symps.indexOf(i);if(p>=0)S.symps.splice(p,1);else S.symps.push(i);}
+  else if(act==="sys"){S.sysAns[el.getAttribute("data-k")]=+el.getAttribute("data-i");}
+  else if(act==="next"){if(canNext())S.step=Math.min(12,S.step+1);}
+  else if(act==="back"){S.step=Math.max(0,S.step-1);}
+  else if(act==="reset"){S={step:0,group:null,oppText:"",oppType:null,loadAns:{},symps:[],sysAns:{}};}
+  view();
+});
+view();
+</script>
+</body>
+</html>
